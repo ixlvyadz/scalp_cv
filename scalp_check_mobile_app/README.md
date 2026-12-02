@@ -3,7 +3,9 @@
 The phone app for the `scalp_cv` project. It runs the trained model **on the phone**:
 no internet, no server, and photos are never saved or sent anywhere.
 
-- **Screens:** Home, Scan, Result, "We are not sure", Why we think so, Learn (list and detail), About.
+- **Layout:** bottom bar with Home · Learn · a raised **Scan** button · Guide · About.
+- **Screens:** Home, Scan (full-screen live camera), Result (whole photo with a "Your photo / Where we looked" switch, details in About / Signs / Next steps), "We are not sure" and "This doesn't look like a scalp photo" (sheets over the photo), Learn (search, filters, photo grid) and condition pages, Guide (photo tips, what results mean, common questions), About.
+- **Not-a-scalp check:** if `artifacts/gate.onnx` exists (trained by `src/train_gate.py`, see `GATE.md`), photos that aren't of the scalp or hair are rejected before the classifier runs.
 - **Model:** loads the file named by `model_file` in `artifacts/preprocess_config.json`. In this repo that is `model_fp32.onnx`, because the export step found INT8 lost about 12 macro-F1 points (see `reports/export_benchmark.csv`).
 - **Built with:** Vite (plain HTML/CSS/JS) + ONNX Runtime Web, packaged as an Android app with Capacitor.
 
@@ -93,14 +95,12 @@ then through the app. The top answer should match, and the "out of 100" numbers 
 ## 7. Things to fill in
 
 In `src/content.js`:
-- `APP.team` names and roles, and `APP.course`.
-- `APP.accuracyOutOf100`: your final test accuracy as a whole number (shown in About → "How accurate is it?").
+- `APP.accuracyOutOf100`: your final test accuracy as a whole number (shown in Guide → "How accurate is it?"; set to 97 from the test set).
 - The condition descriptions: only seborrheic dermatitis has been checked against sources. **Have the other nine reviewed.**
 
-Optional photos for the Learn tab: add `public/samples/<key>.jpg` (for example `public/samples/psoriasis.jpg`),
-only using images you have permission to use. Keys are listed in `src/content.js`.
+Photos are in `public/samples/<key>.jpg` (Learn tab, one per condition) and `public/team/` (Meet the Team).
 
-## 8. "Why we think so" screen
+## 8. "Where we looked" view (on the Result screen)
 
 The phone can't run Grad-CAM++ (it needs the full PyTorch model), so this screen uses **occlusion**:
 it covers one part of the photo at a time and measures how much the app's confidence drops.
